@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>Pro Umpire — Live Cricket</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;700;900&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    :root{
+      --bg:#07101e;--card:rgba(11,21,38,0.94);--card2:rgba(5,10,20,0.96);
+      --accent:#30d96e;--blue:#5aaeff;--red:#ff4f4f;--amber:#ffb020;--purple:#9b8cff;
+      --text:#e8f3ff;--muted:#6e8faa;--border:rgba(110,143,170,0.18);
+    }
+    body{
+      background:
+        radial-gradient(circle at 8% 15%,rgba(48,217,110,0.09) 0,transparent 35%),
+        radial-gradient(circle at 88% 8%,rgba(90,174,255,0.11) 0,transparent 28%),
+        linear-gradient(180deg,#030810 0%,#07101e 55%,#09131f 100%);
+      color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;
+    }
+    body::before{content:"";position:fixed;inset:0;pointer-events:none;
+      background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),
+                       linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+      background-size:34px 34px;
+      mask-image:linear-gradient(180deg,rgba(0,0,0,.45),transparent 80%)}
+    #root{position:relative;z-index:1;width:min(500px,100vw);margin:0 auto;padding:0 13px 60px}
+
+    /* ── PAGES ── */
+    .page{display:none}.page.on{display:block}
+
+    /* ── HERO ── */
+    .hero{text-align:center;padding:48px 0 22px}
+    .hero-icon{font-size:48px;margin-bottom:8px}
+    .hero-title{font-family:'Barlow Condensed',sans-serif;font-size:40px;font-weight:900;
+      color:var(--accent);letter-spacing:2px}
+    .hero-sub{font-size:13px;color:var(--muted);margin-top:5px}
+
+    /* ── ROLE CARDS ── */
+    .role-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+    .role-card{background:linear-gradient(155deg,rgba(13,24,44,0.96),rgba(5,10,20,0.96));
+      border:1px solid var(--border);border-radius:18px;padding:26px 16px;text-align:center;
+      cursor:pointer;transition:border-color .2s,transform .15s;backdrop-filter:blur(22px)}
+    .role-card:hover,.role-card:active{border-color:var(--accent);transform:translateY(-2px)}
+    .role-card.blue-role:hover,.role-card.blue-role:active{border-color:var(--blue)}
+    .role-icon{font-size:38px;margin-bottom:10px}
+    .role-name{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;letter-spacing:.5px}
+    .role-desc{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.5}
+    .role-btn{display:block;width:100%;margin-top:14px;padding:11px;border:none;border-radius:10px;
+      font-weight:800;font-size:13px;cursor:pointer;font-family:inherit}
+    .role-btn-g{background:linear-gradient(135deg,#42ef88,#1fc35e);color:#030e07}
+    .role-btn-b{background:linear-gradient(135deg,#5aaeff,#2c7cef);color:#020c1e}
+
+    /* ── CARD ── */
+    .card{background:linear-gradient(155deg,rgba(13,24,44,0.96),rgba(5,10,20,0.96));
+      border:1px solid var(--border);border-radius:18px;padding:22px 20px;margin-bottom:12px;
+      backdrop-filter:blur(22px)}
+    .card-dark{background:rgba(4,8,17,0.92);border:1px solid var(--border);
+      border-radius:12px;padding:12px;margin-bottom:8px}
+
+    /* ── FORMS ── */
+    label{font-size:11px;color:var(--muted);display:block;margin-bottom:5px;
+      font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+    input,select{width:100%;padding:12px 14px;background:rgba(4,8,17,0.92);
+      border:1.5px solid var(--border);color:var(--text);border-radius:10px;
+      font-size:14px;outline:none;margin-bottom:12px;font-family:inherit;
+      -webkit-appearance:none;appearance:none}
+    input:focus,select:focus{border-color:var(--accent)}
+    select option{background:#0b1626}
+    .pw-wrap{position:relative}.pw-wrap input{padding-right:46px}
+    .eye-btn{position:absolute;right:11px;top:50%;transform:translateY(-60%);
+      background:none;border:none;cursor:pointer;font-size:16px;color:var(--muted)}
+
+    /* ── BUTTONS ── */
+    .btn{display:block;width:100%;padding:13px;border:none;border-radius:12px;
+      font-weight:800;font-size:15px;cursor:pointer;text-align:center;
+      font-family:inherit;user-select:none;transition:opacity .15s}
+    .btn:active{opacity:.8}.btn:disabled{opacity:.45;cursor:not-allowed}
+    .btn-g{background:linear-gradient(135deg,#42ef88,#1fc35e);color:#030e07;margin-bottom:8px}
+    .btn-b{background:transparent;color:var(--blue);border:1.5px solid rgba(90,174,255,.5);margin-bottom:8px}
+    .btn-r{background:transparent;color:var(--red);border:1.5px solid rgba(255,79,79,.4);margin-bottom:8px}
+
+    /* ── AUTH HEADER ── */
+    .auth-header{display:flex;align-items:center;gap:10px;margin-bottom:16px;
+      font-size:17px;font-weight:800;padding-top:18px}
+    .back-btn{background:var(--card);border:1px solid var(--border);color:var(--text);
+      border-radius:8px;padding:8px 12px;cursor:pointer;font-size:15px;font-family:inherit}
+    .switch-link{text-align:center;font-size:13px;color:var(--muted);margin-top:14px}
+    .switch-link a{color:var(--blue);cursor:pointer;font-weight:700;text-decoration:none}
+
+    /* ── MESSAGES ── */
+    .msg-box{padding:11px 14px;border-radius:9px;font-size:13px;font-weight:700;
+      margin-top:10px;text-align:center}
+    .msg-ok {background:rgba(48,217,110,.1);color:var(--accent);border:1px solid rgba(48,217,110,.22)}
+    .msg-err{background:rgba(255,79,79,.1); color:var(--red);  border:1px solid rgba(255,79,79,.22)}
+    .msg-inf{background:rgba(90,174,255,.1);color:var(--blue); border:1px solid rgba(90,174,255,.22)}
+
+    /* ── TOP BAR ── */
+    .app-topbar{display:flex;justify-content:space-between;align-items:center;
+      background:var(--card);border-radius:14px;padding:12px 16px;margin-bottom:10px;
+      border:1px solid var(--border)}
+    .topbar-left{display:flex;flex-direction:column}
+    .topbar-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+    .topbar-name{font-size:15px;font-weight:800}
+    .logout-btn{background:rgba(255,79,79,.1);color:var(--red);
+      border:1px solid rgba(255,79,79,.22);border-radius:8px;padding:7px 14px;
+      cursor:pointer;font-size:12px;font-weight:800;font-family:inherit}
+
+    /* ── MATCH CODE BANNER ── */
+    .code-banner{background:rgba(90,174,255,.07);border:1px solid rgba(90,174,255,.22);
+      border-radius:14px;padding:14px 16px;margin-bottom:10px;text-align:center}
+    .code-banner .cb-label{font-size:10px;color:var(--muted);text-transform:uppercase;
+      letter-spacing:.6px;margin-bottom:4px}
+    .code-banner .cb-code{font-family:'Barlow Condensed',sans-serif;font-size:40px;
+      font-weight:900;color:var(--blue);letter-spacing:8px;line-height:1}
+    .code-banner .cb-hint{font-size:11px;color:var(--muted);margin-top:5px}
+
+    /* ── LIVE HEADER ── */
+    .live-hdr{
+      background:radial-gradient(circle at top right,rgba(48,217,110,.11),transparent 38%),
+                 linear-gradient(155deg,rgba(11,22,42,0.98),rgba(5,10,20,0.98));
+      border:1px solid var(--border);border-radius:22px;padding:20px 18px;
+      text-align:center;margin-bottom:11px}
+    .live-pill{display:inline-flex;align-items:center;gap:5px;
+      background:rgba(48,217,110,.1);border:1px solid rgba(48,217,110,.28);
+      color:#7ef4b0;padding:4px 11px;border-radius:20px;font-size:11px;
+      font-weight:900;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+    .live-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);
+      animation:pulse 1.2s ease-in-out infinite}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+    .hdr-teams{font-size:13px;color:var(--muted);text-transform:uppercase;
+      letter-spacing:.09em;margin-bottom:6px}
+    .score-big{font-family:'Barlow Condensed',sans-serif;
+      font-size:clamp(54px,12vw,80px);font-weight:900;line-height:1;
+      color:#fff;letter-spacing:-1px}
+    .hdr-overs{font-size:14px;color:var(--muted);margin-top:5px}
+    .crr{display:inline-block;background:rgba(48,217,110,.1);color:var(--accent);
+      padding:4px 15px;border-radius:20px;font-size:13px;font-weight:700;
+      margin-top:8px;border:1px solid rgba(48,217,110,.22)}
+    .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+    .chip{min-width:88px;padding:8px 12px;background:rgba(255,255,255,.04);
+      border:1px solid var(--border);border-radius:10px;text-align:center}
+    .chip span{display:block;font-size:10px;color:var(--muted);
+      text-transform:uppercase;letter-spacing:.05em}
+    .chip strong{display:block;font-size:20px;font-weight:900;line-height:1.25}
+
+    /* ── FINISHED BANNER ── */
+    .done-banner{background:rgba(255,79,79,.07);border:1px solid rgba(255,79,79,.18);
+      border-radius:14px;padding:14px;text-align:center;margin-bottom:12px}
+    .done-banner h3{font-family:'Barlow Condensed',sans-serif;font-size:26px;
+      font-weight:900;color:var(--red);letter-spacing:.5px}
+    .done-banner p{font-size:13px;color:var(--muted);margin-top:4px}
+
+    /* ── TABS ── */
+    .tabs{display:flex;background:rgba(4,8,17,.88);border-radius:14px;margin-bottom:10px;
+      border:1px solid var(--border);overflow:hidden;position:sticky;top:8px;z-index:3}
+    .tab{flex:1;padding:11px 2px;text-align:center;font-size:11px;font-weight:800;
+      cursor:pointer;color:var(--muted);border:none;background:transparent;
+      text-transform:uppercase;letter-spacing:.4px;font-family:inherit;user-select:none}
+    .tab.on{background:linear-gradient(135deg,#42ef88,#1fc35e);color:#030e07;border-radius:12px}
+
+    /* ── GRID ── */
+    .g2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+    .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .sec-title{font-size:11px;color:var(--muted);text-transform:uppercase;
+      font-weight:700;letter-spacing:.4px;margin:12px 0 7px}
+
+    /* ── CONTROL BUTTONS ── */
+    .cb{padding:15px 8px;border:none;border-radius:11px;color:#fff;font-weight:900;
+      font-size:20px;cursor:pointer;background:#101e30;touch-action:manipulation;
+      user-select:none;width:100%;text-align:center;
+      font-family:'Barlow Condensed',sans-serif;letter-spacing:.5px}
+    .cb:active{opacity:.72}
+    .cb-4  {background:#0c2140;color:var(--blue)}
+    .cb-6  {background:#082018;color:var(--accent)}
+    .cb-W  {background:#280d0d;color:var(--red)}
+    .cb-undo{background:#201308;color:var(--amber)}
+    .cb-ex {background:#110f38;color:var(--purple)}
+
+    /* ── BALL DOTS ── */
+    .balls-row{display:flex;gap:4px;flex-wrap:wrap;min-height:32px}
+    .ball{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;
+      justify-content:center;font-weight:900;font-size:12px;flex-shrink:0;
+      font-family:'Barlow Condensed',sans-serif}
+    .b0{background:#101e30;color:var(--muted)}.b1{background:#0c2140;color:var(--blue)}
+    .b4{background:#082018;color:var(--accent)}.b6{background:#280d0d;color:var(--red)}
+    .bW{background:#361010;color:var(--red);border:1.5px solid var(--red)}
+    .bX{background:#201308;color:var(--amber)}
+
+    /* ── PLAYER ROW ── */
+    .prow{display:flex;align-items:center;gap:6px;padding:8px 10px;
+      background:var(--card2);border-radius:8px;margin-bottom:4px;
+      border:1px solid var(--border);font-size:13px}
+    .pname{flex:1;font-size:14px}.pname.sk{color:var(--accent);font-weight:800}
+    .pstat{min-width:30px;text-align:center;color:var(--muted);font-size:12px}
+    .pstat.bold{font-weight:800;color:var(--text)}
+    .pane-header{display:flex;justify-content:space-between;font-size:11px;
+      color:var(--muted);text-transform:uppercase;letter-spacing:.4px;
+      margin-bottom:7px;font-weight:700}
+
+    /* ── OVER HISTORY ── */
+    .over-row{display:flex;align-items:center;gap:8px;padding:10px;
+      background:var(--card2);border-radius:8px;margin-bottom:6px;border:1px solid var(--border)}
+    .ov-n{font-size:11px;color:var(--muted);min-width:46px;font-weight:700}
+    .ov-b{flex:1;display:flex;gap:3px;flex-wrap:wrap}
+    .ov-s{text-align:right;font-size:12px;min-width:68px}
+    .rr-bars{display:flex;gap:4px;align-items:flex-end;height:44px}
+    .rr-bar{flex:1;border-radius:3px 3px 0 0;min-width:10px;max-width:28px}
+    .rr-lbl{display:flex;gap:4px}
+    .sc-header{display:grid;font-size:11px;color:var(--muted);text-transform:uppercase;
+      letter-spacing:.3px;padding:0 4px 6px;font-weight:700;text-align:center}
+    .sc-header span:first-child{text-align:left}
+    .pill{display:inline-block;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:800}
+    .pg{background:rgba(48,217,110,.14);color:var(--accent)}
+    .pr{background:rgba(255,79,79,.14);color:var(--red)}
+
+    /* ── TOSS ── */
+    .coin{width:88px;height:88px;border-radius:50%;background:#101e30;margin:0 auto 16px;
+      display:flex;align-items:center;justify-content:center;font-size:38px;
+      border:3px solid #1e3450}
+    .coin.spin{animation:cspin .9s ease-out forwards}
+    @keyframes cspin{0%{transform:rotateY(0)}30%{transform:rotateY(540deg)}
+      70%{transform:rotateY(900deg)}100%{transform:rotateY(1080deg)}}
+    .toss-result{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900;margin:8px 0 4px}
+    .toss-sub{font-size:13px;color:var(--muted)}
+
+    /* ── MODALS ── */
+    .modal-wrap{display:none;background:rgba(0,0,0,.82);border-radius:18px;padding:20px;
+      margin-bottom:12px;align-items:center;justify-content:center;min-height:200px}
+    .modal-wrap.on{display:flex}
+    .modal-box{background:linear-gradient(155deg,rgba(12,22,42,0.98),rgba(5,10,20,0.98));
+      border-radius:16px;padding:22px;width:100%;max-width:340px;border:1px solid var(--border)}
+
+    /* ── ARCHIVE ── */
+    .arch-row{background:var(--card2);border-radius:14px;padding:14px;margin-bottom:8px;
+      border:1px solid var(--border)}
+
+    /* ── AUDIENCE CODE INPUT ── */
+    .code-inp-big{width:100%;padding:18px;background:rgba(4,8,17,.92);
+      border:1.5px solid var(--border);color:var(--text);border-radius:12px;
+      font-size:30px;font-family:'Barlow Condensed',sans-serif;font-weight:900;
+      letter-spacing:10px;text-align:center;outline:none;text-transform:uppercase;
+      margin-bottom:14px}
+    .code-inp-big:focus{border-color:var(--blue)}
+
+    /* ── SPINNER ── */
+    .spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(0,0,0,.25);
+      border-top-color:#030e07;border-radius:50%;animation:spin .7s linear infinite;
+      vertical-align:middle;margin-right:6px}
+    .spinner-b{border-top-color:var(--blue);border-color:rgba(90,174,255,.25)}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* ── AUDIENCE STATUS ── */
+    .upd-time{font-size:11px;color:var(--muted)}
+  </style>
+</head>
+<body>
+<div id="root">
+
+  <!-- ══════════════════════════════════════════════
+       LANDING — Role Selection
+  ══════════════════════════════════════════════ -->
+  <div class="page on" id="pg-landing">
+    <div class="hero">
+      <div class="hero-icon">🏏</div>
+      <div class="hero-title">PRO UMPIRE</div>
+      <div class="hero-sub">Professional live cricket scoring system</div>
+    </div>
+    <div class="role-grid">
+      <!-- UMPIRE ROLE -->
+      <div class="role-card" onclick="showPage('pg-login')">
+        <div class="role-icon">🧑‍⚖️</div>
+        <div class="role-name" style="color:var(--accent)">Umpire</div>
+        <div class="role-desc">Score the match ball by ball. Manage teams, toss, and scorecard.</div>
+        <button class="role-btn role-btn-g">Login / Register</button>
+      </div>
+      <!-- AUDIENCE ROLE -->
+      <div class="role-card blue-role" onclick="showPage('pg-audience-entry')">
+        <div class="role-icon">👥</div>
+        <div class="role-name" style="color:var(--blue)">Audience</div>
+        <div class="role-desc">Watch the live scorecard. Enter the match code from the umpire.</div>
+        <button class="role-btn role-btn-b">Watch Live</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       UMPIRE — Register
+  ══════════════════════════════════════════════ -->
+  <div class="page" id="pg-register">
+    <div class="auth-header">
+      <button class="back-btn" onclick="showPage('pg-login')">←</button>
+      <span>Create Umpire Account</span>
+    </div>
+    <div class="card">
+      <label>Display name</label>
+      <input type="text" id="reg-name" placeholder="e.g. Sai Kumar">
+      <label>Username</label>
+      <input type="text" id="reg-user" placeholder="e.g. saikumar" autocomplete="username">
+      <label>Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="reg-pass" placeholder="Min 6 characters" autocomplete="new-password">
+        <button class="eye-btn" onclick="togglePw('reg-pass',this)">👁</button>
+      </div>
+      <label>Confirm password</label>
+      <div class="pw-wrap">
+        <input type="password" id="reg-pass2" placeholder="Repeat password" autocomplete="new-password">
+        <button class="eye-btn" onclick="togglePw('reg-pass2',this)">👁</button>
+      </div>
+      <button class="btn btn-g" style="margin-top:6px" onclick="doRegister()">
+        <span id="reg-btn-txt">Create Account</span>
+      </button>
+      <div id="reg-msg" class="msg-box" style="display:none"></div>
+      <p class="switch-link">Already have an account? <a onclick="showPage('pg-login')">Login</a></p>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       UMPIRE — Login
+  ══════════════════════════════════════════════ -->
+  <div class="page" id="pg-login">
+    <div class="auth-header">
+      <button class="back-btn" onclick="showPage('pg-landing')">←</button>
+      <span>Umpire Login</span>
+    </div>
+    <div class="card">
+      <div style="text-align:center;margin-bottom:20px">
+        <div style="font-size:34px">🧑‍⚖️</div>
+        <div style="font-size:16px;font-weight:800;margin-top:8px">Welcome back, Umpire</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px">Login to score a match</div>
+      </div>
+      <label>Username</label>
+      <input type="text" id="login-user" placeholder="Your username" autocomplete="username">
+      <label>Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="login-pass" placeholder="Your password" autocomplete="current-password">
+        <button class="eye-btn" onclick="togglePw('login-pass',this)">👁</button>
+      </div>
+      <button class="btn btn-g" style="margin-top:6px" onclick="doLogin()">
+        <span id="login-btn-txt">Login</span>
+      </button>
+      <div id="login-msg" class="msg-box" style="display:none"></div>
+      <p class="switch-link">No account? <a onclick="showPage('pg-register')">Register here</a></p>
+      <p class="switch-link" style="margin-top:8px">
+        Audience? <a onclick="showPage('pg-audience-entry')" style="color:var(--blue)">Watch live →</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       UMPIRE — Setup
+  ══════════════════════════════════════════════ -->
+  <div class="page" id="pg-setup">
+    <div class="app-topbar">
+      <div class="topbar-left">
+        <span class="topbar-label">🧑‍⚖️ Umpire signed in as</span>
+        <span class="topbar-name" id="topbar-name">—</span>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">Logout</button>
+    </div>
+    <div class="hero" style="padding-top:10px">
+      <div class="hero-icon">🏏</div>
+      <div class="hero-title">PRO UMPIRE</div>
+      <div class="hero-sub">Setup a new match</div>
+    </div>
+    <div class="card">
+      <div class="g2">
+        <div><label>Team A</label><input type="text" id="in-teamA" placeholder="Team A"></div>
+        <div><label>Team B</label><input type="text" id="in-teamB" placeholder="Team B"></div>
+      </div>
+      <label>Overs per innings</label>
+      <input type="number" id="in-overs" value="5" min="1" max="50" style="width:110px">
+      <div style="margin-top:8px">
+        <button class="btn btn-g" onclick="goToss()">⚔️ Toss &amp; Register Squads</button>
+        <button class="btn btn-b" onclick="goArchive()">📋 View match history</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       UMPIRE — Toss
+  ══════════════════════════════════════════════ -->
+  <div class="page" id="pg-toss">
+    <div class="card" style="margin-top:18px">
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:900;
+           color:var(--accent);margin-bottom:14px;text-align:center;letter-spacing:1px">TOSS</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:12px;text-align:center">Which team calls the toss?</div>
+      <div class="g2" style="margin-bottom:14px">
+        <button class="btn btn-g" style="font-size:14px" onclick="setTossTeam(0)" id="toss-btn-a">Team A</button>
+        <button class="btn btn-b" style="font-size:14px" onclick="setTossTeam(1)" id="toss-btn-b">Team B</button>
+      </div>
+      <div id="toss-calling-team" style="text-align:center;font-size:13px;color:var(--muted);min-height:20px;margin-bottom:10px"></div>
+      <div id="toss-call-btns" style="display:none">
+        <div style="font-size:13px;color:var(--muted);text-align:center;margin-bottom:10px">Call:</div>
+        <div class="g2">
+          <button class="btn" style="background:var(--card2);border:2px solid var(--border);font-size:20px;padding:18px;border-radius:12px" onclick="flipCoin('Heads')">🪙 Heads</button>
+          <button class="btn" style="background:var(--card2);border:2px solid var(--border);font-size:20px;padding:18px;border-radius:12px" onclick="flipCoin('Tails')">⚫ Tails</button>
+        </div>
+      </div>
+      <div id="toss-anim" style="display:none;text-align:center;padding:20px 0">
+        <div class="coin" id="coin-face">🪙</div>
+        <div class="toss-result" id="toss-result-txt"></div>
+        <div class="toss-sub" id="toss-sub-txt"></div>
+        <div id="toss-decision" style="display:none;margin-top:16px">
+          <div style="font-size:13px;color:var(--muted);text-align:center;margin-bottom:10px">Choose to:</div>
+          <div class="g2" id="toss-dec-btns">
+            <button class="btn btn-g" style="font-size:14px" onclick="tossDec('bat')">🏏 Bat first</button>
+            <button class="btn btn-b" style="font-size:14px" onclick="tossDec('bowl')">🎳 Bowl first</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       UMPIRE — Register Squads
+  ══════════════════════════════════════════════ -->
+  <div class="page" id="pg-reg">
+    <div class="card" style="margin-top:18px">
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;
+           color:var(--accent);margin-bottom:14px" id="reg-title">Register Team A</div>
+      <div id="reg-inputs" class="g2" style="gap:8px;margin-bottom:14px"></div>
+      <button class="btn btn-g" onclick="saveTeam()">Save &amp; Continue →</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       UMPIRE — Match Scorer
+  ══════════════════════════════════════════════ -->
+  <div class="page" id="pg-match">
+    <!-- Share code -->
+    <div class="code-banner">
+      <div class="cb-label">📢 Share this code with audience</div>
+      <div class="cb-code" id="match-code-display">——</div>
+      <div class="cb-hint">Audience → click "Audience" → enter this code</div>
+    </div>
+
+    <!-- Score header -->
+    <div class="live-hdr">
+      <div><span class="live-pill"><span class="live-dot"></span>LIVE</span></div>
+      <div class="hdr-teams" id="hdr-teams">—</div>
+      <div class="score-big" id="hdr-score">0-0</div>
+      <div class="hdr-overs" id="hdr-overs">0.0 / 5 ov</div>
+      <div class="crr" id="hdr-crr">CRR 0.00</div>
+      <div class="chips">
+        <div class="chip"><span>Extras</span><strong id="match-extras">0</strong></div>
+        <div class="chip"><span>Wkts left</span><strong id="match-wkts-left">10</strong></div>
+        <div class="chip"><span>Balls left</span><strong id="match-balls-left">30</strong></div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab on" onclick="showTab('live',this)">Live</button>
+      <button class="tab" onclick="showTab('overs',this)">Overs</button>
+      <button class="tab" onclick="showTab('bat',this)">Batting</button>
+      <button class="tab" onclick="showTab('bowl',this)">Bowling</button>
+    </div>
+
+    <!-- LIVE PANE -->
+    <div id="pane-live">
+      <div class="card-dark" style="margin-bottom:8px">
+        <div class="pane-header"><span>Batters</span><span>R &nbsp;B &nbsp;4s 6s &nbsp;SR</span></div>
+        <div id="live-b1" class="prow"></div>
+        <div id="live-b2" class="prow"></div>
+      </div>
+      <div class="card-dark" style="margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">
+          <span style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700">This over</span>
+          <span style="font-size:12px;color:var(--muted)" id="this-ov-runs">0 runs</span>
+        </div>
+        <div id="live-balls" class="balls-row"></div>
+      </div>
+      <div class="card-dark" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div>
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700">Bowler</div>
+          <div style="font-size:15px;font-weight:800" id="live-bwlr-name">—</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:13px;color:var(--muted)" id="live-bwlr-stats">—</div>
+          <div style="font-size:12px;color:var(--amber)" id="live-bwlr-eco">Eco —</div>
+        </div>
+      </div>
+      <div class="card-dark" id="sel-card">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;margin-bottom:10px">Select players</div>
+        <div class="g2" style="margin-bottom:0">
+          <div><label>Striker</label><select id="sel-s"></select></div>
+          <div><label>Non-striker</label><select id="sel-ns"></select></div>
+        </div>
+        <label>Bowler</label>
+        <select id="sel-b"></select>
+        <button class="btn btn-g" style="font-size:14px;padding:11px;margin-top:4px" onclick="lockPlayers()">Lock players ✓</button>
+      </div>
+      <div class="sec-title">Scoring controls</div>
+      <div class="g3" style="margin-bottom:8px">
+        <button class="cb" onclick="addBall(0)">0</button>
+        <button class="cb" onclick="addBall(1)">1</button>
+        <button class="cb" onclick="addBall(2)">2</button>
+        <button class="cb" onclick="addBall(3)">3</button>
+        <button class="cb cb-4" onclick="addBall(4)">4</button>
+        <button class="cb cb-6" onclick="addBall(6)">6</button>
+      </div>
+      <div class="g3" style="margin-bottom:8px">
+        <button class="cb cb-W"  onclick="addBall('W')">WKT</button>
+        <button class="cb cb-ex" onclick="addBall('WD')">Wide</button>
+        <button class="cb cb-ex" onclick="addBall('NB')">No Ball</button>
+      </div>
+      <div class="g2" style="margin-bottom:10px">
+        <button class="cb cb-undo" onclick="doUndo()">↩ Undo</button>
+        <button class="cb cb-ex"   onclick="addBall('B')">Bye +1</button>
+      </div>
+      <button class="btn btn-g" id="btn-finish" style="display:none;margin-top:4px" onclick="finishMatch()">🏆 End innings &amp; save</button>
+    </div>
+
+    <!-- OVERS PANE -->
+    <div id="pane-overs" style="display:none">
+      <div class="card-dark" style="margin-bottom:10px">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;margin-bottom:8px">Run rate per over</div>
+        <div class="rr-bars" id="rr-bars"></div>
+        <div class="rr-lbl"  id="rr-lbl" style="margin-top:3px"></div>
+      </div>
+      <div id="overs-list"></div>
+    </div>
+
+    <!-- BATTING PANE -->
+    <div id="pane-bat" style="display:none">
+      <div class="card-dark">
+        <div class="sc-header" style="grid-template-columns:2fr 1fr 1fr 1fr 1fr 1.2fr">
+          <span>Batter</span><span>R</span><span>B</span><span>4s</span><span>6s</span>
+          <span style="text-align:right">SR</span>
+        </div>
+        <div id="bat-sc"></div>
+      </div>
+      <div class="card-dark" style="margin-top:8px">
+        <div style="font-size:12px;color:var(--muted)" id="extras-line">Extras: 0</div>
+      </div>
+    </div>
+
+    <!-- BOWLING PANE -->
+    <div id="pane-bowl" style="display:none">
+      <div class="card-dark">
+        <div class="sc-header" style="grid-template-columns:2fr 1fr 1fr 1fr 1.3fr">
+          <span>Bowler</span><span>O</span><span>R</span><span>W</span>
+          <span style="text-align:right">Eco</span>
+        </div>
+        <div id="bowl-sc"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       UMPIRE — Archive
+  ══════════════════════════════════════════════ -->
+  <div class="page" id="pg-archive">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;padding-top:18px">
+      <button class="btn" style="width:auto;padding:8px 14px;background:var(--card);
+        border:1px solid var(--border);color:var(--text);font-size:13px;font-weight:700"
+        onclick="showPage('pg-setup')">← Back</button>
+      <span style="font-size:17px;font-weight:800">Match history</span>
+    </div>
+    <div id="arch-list"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       AUDIENCE — Code Entry
+  ══════════════════════════════════════════════ -->
+  <div class="page" id="pg-audience-entry">
+    <div class="auth-header">
+      <button class="back-btn" onclick="showPage('pg-landing')">←</button>
+      <span>Watch Live Match</span>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:38px;margin-bottom:8px">👥</div>
+      <div style="font-size:16px;font-weight:800;margin-bottom:4px">Audience Scorecard</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:20px">Enter the match code shared by the umpire</div>
+      <label style="text-align:left">Match code</label>
+      <input class="code-inp-big" id="aud-code" maxlength="6" placeholder="ABC123"
+             autocomplete="off" oninput="this.value=this.value.toUpperCase()"
+             onkeydown="if(event.key==='Enter')startWatching()">
+      <button class="btn" style="background:linear-gradient(135deg,#5aaeff,#2c7cef);color:#020c1e;font-weight:800"
+              id="watch-btn" onclick="startWatching()">
+        <span id="watch-btn-txt">📺 Watch Live</span>
+      </button>
+      <div id="aud-err" class="msg-box" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       AUDIENCE — Live Scorecard
+  ══════════════════════════════════════════════ -->
+  <div class="page" id="pg-audience">
+
+    <!-- Topbar -->
+    <div class="app-topbar" style="margin-top:8px">
+      <div class="topbar-left">
+        <span class="topbar-label">👥 Watching match</span>
+        <span class="topbar-name" id="aud-match-code-display" style="color:var(--blue);letter-spacing:3px;font-family:'Barlow Condensed',sans-serif;font-size:20px">——</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+        <span id="aud-status-badge" class="pill pg">● LIVE</span>
+        <span class="upd-time" id="aud-upd-time">Connecting…</span>
+        <button class="logout-btn" style="font-size:11px" onclick="stopWatching()">Leave</button>
+      </div>
+    </div>
+
+    <!-- Finished banner -->
+    <div class="done-banner" id="aud-done-banner" style="display:none">
+      <h3>🏆 INNINGS COMPLETE</h3>
+      <p>Final score shown above</p>
+    </div>
+
+    <!-- Live score header -->
+    <div class="live-hdr">
+      <div class="hdr-teams" id="aud-hdr-teams">—</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px" id="aud-toss-info"></div>
+      <div class="score-big" id="aud-score">0/0</div>
+      <div class="hdr-overs" id="aud-overs">0.0 / — ov</div>
+      <div class="crr" id="aud-crr">CRR 0.00</div>
+      <div class="chips">
+        <div class="chip"><span>Extras</span><strong id="aud-extras">0</strong></div>
+        <div class="chip"><span>Wkts left</span><strong id="aud-wleft">10</strong></div>
+        <div class="chip"><span>Balls left</span><strong id="aud-bleft">—</strong></div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab on" onclick="audShowTab('aliv',this)">Live</button>
+      <button class="tab" onclick="audShowTab('abat',this)">Batting</button>
+      <button class="tab" onclick="audShowTab('abowl',this)">Bowling</button>
+      <button class="tab" onclick="audShowTab('aovs',this)">Overs</button>
+    </div>
+
+    <!-- AUD LIVE PANE -->
+    <div id="pane-aliv">
+      <div class="card-dark" style="margin-bottom:8px">
+        <div class="pane-header"><span>At the Crease</span><span>R &nbsp;B &nbsp;4s 6s &nbsp;SR</span></div>
+        <div id="aud-live-b1" class="prow"></div>
+        <div id="aud-live-b2" class="prow"></div>
+      </div>
+      <div class="card-dark" style="margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">
+          <span style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700">This over</span>
+          <span style="font-size:12px;color:var(--muted)" id="aud-ov-runs">0 runs</span>
+        </div>
+        <div id="aud-over-balls" class="balls-row"></div>
+      </div>
+      <div class="card-dark" style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700">Bowler</div>
+          <div style="font-size:15px;font-weight:800" id="aud-bowler-name">—</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:13px;color:var(--muted)" id="aud-bowler-stats">—</div>
+          <div style="font-size:12px;color:var(--amber)" id="aud-bowler-eco">Eco —</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AUD BATTING PANE -->
+    <div id="pane-abat" style="display:none">
+      <div class="card-dark">
+        <div class="sc-header" style="grid-template-columns:2fr 1fr 1fr 1fr 1fr 1.2fr">
+          <span>Batter</span><span>R</span><span>B</span><span>4s</span><span>6s</span>
+          <span style="text-align:right">SR</span>
+        </div>
+        <div id="aud-bat-sc"></div>
+      </div>
+      <div class="card-dark" style="margin-top:8px">
+        <div style="font-size:12px;color:var(--muted)" id="aud-extras-line">Extras: 0</div>
+      </div>
+    </div>
+
+    <!-- AUD BOWLING PANE -->
+    <div id="pane-abowl" style="display:none">
+      <div class="card-dark">
+        <div class="sc-header" style="grid-template-columns:2fr 1fr 1fr 1fr 1.3fr">
+          <span>Bowler</span><span>O</span><span>R</span><span>W</span>
+          <span style="text-align:right">Eco</span>
+        </div>
+        <div id="aud-bowl-sc"></div>
+      </div>
+    </div>
+
+    <!-- AUD OVERS PANE -->
+    <div id="pane-aovs" style="display:none">
+      <div class="card-dark" style="margin-bottom:10px">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;margin-bottom:8px">Run rate per over</div>
+        <div class="rr-bars" id="aud-rr-bars"></div>
+        <div class="rr-lbl"  id="aud-rr-lbl" style="margin-top:3px"></div>
+      </div>
+      <div id="aud-overs-list"></div>
+    </div>
+
+  </div><!-- pg-audience -->
+
+  <!-- ══ MODAL: WICKET ══ -->
+  <div class="modal-wrap" id="modal-wkt">
+    <div class="modal-box">
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;color:var(--red);margin-bottom:14px">WICKET! 🚨</div>
+      <label>New batsman</label>
+      <select id="m-new-bat" style="margin-bottom:14px"></select>
+      <button class="btn btn-g" style="font-size:14px;padding:12px" onclick="confirmWkt()">Confirm</button>
+    </div>
+  </div>
+
+  <!-- ══ MODAL: OVER COMPLETE ══ -->
+  <div class="modal-wrap" id="modal-ov">
+    <div class="modal-box">
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;color:var(--amber);margin-bottom:6px">OVER COMPLETE!</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:14px">Select next bowler</div>
+      <label>Bowler</label>
+      <select id="m-new-bowl" style="margin-bottom:14px"></select>
+      <button class="btn btn-g" style="font-size:14px;padding:12px" onclick="confirmOv()">Start next over</button>
+    </div>
+  </div>
+
+</div><!-- #root -->
+<script src="app.js"></script>
+</body>
+</html>
